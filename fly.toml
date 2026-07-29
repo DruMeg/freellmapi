@@ -1,0 +1,37 @@
+# fly.toml — FreeLLMAPI на Fly.io
+#
+# Як задеплоїти:
+#   1. flyctl auth login
+#   2. flyctl launch --no-deploy
+#   3. flyctl secrets set ENCRYPTION_KEY=<ключ> HOST=0.0.0.0
+#   4. flyctl volumes create freellmapi_data --size 1 --region ams
+#   5. flyctl deploy
+
+app = "freellmapi"
+primary_region = "ams"
+
+# Rolling deploy — один контейнер працює, поки стартує новий
+deploy.strategy = "rolling"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = false   # Ніколи не засинає!
+  auto_start_machines = false
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "15s"
+    method = "get"
+    path = "/api/ping"
+    protocol = "http"
+
+[vm]
+  size = "shared-cpu-1x"
+  memory = "256mb"    # Безкоштовно. Можна збільшити до 512mb (~$1.44/міс)
+
+# Постійне сховище для SQLite (обов'язково!)
+[[mounts]]
+  source = "freellmapi_data"
+  destination = "/app/server/data"
