@@ -1,0 +1,21 @@
+# FreeLLMAPI Deployment Blueprint for Render
+# ===========================================
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: freellmapi
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/ping
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ENCRYPTION_KEY
+        sync: false
+    disk:
+      name: freellmapi-data
+      mountPath: /app/server/data
+      sizeGB: 1
